@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Store PRO</title>
+<style>
+:root{
+--blue:#2878ef;--bg:#f3f7ff;--card:#fff;--text:#1b2b45;
+--muted:#8290a5;--line:#e6edf7;--shadow:0 6px 22px #245a9910
+}
+body.dark{
+--bg:#101827;--card:#1c293c;--text:#eef4ff;
+--muted:#a6b5cc;--line:#334258;--shadow:0 6px 22px #0003
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Tahoma,Arial;padding-bottom:90px;transition:.2s}
+button,input,textarea,select{font-family:inherit}
+button{border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--card);
+padding:15px;display:flex;justify-content:space-between;
+align-items:center;box-shadow:var(--shadow)}
+.logo{font-size:21px;font-weight:bold;color:var(--blue)}
+.headerBtns{display:flex;gap:7px}
+.iconbtn{background:var(--bg);color:var(--text);padding:10px;border-radius:12px}
+main{max-width:850px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);
+border-radius:18px;padding:16px;margin:13px 0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(130deg,#145bd1,#59adff);
+color:white;padding:23px;border-radius:20px;line-height:2;margin-bottom:18px}
+.btn{background:var(--blue);color:white;padding:12px 15px;border-radius:11px}
+.secondary{background:#eaf2ff;color:#1768d8}
+.danger{background:#e74c3c;color:white}
+.small{padding:8px 10px;font-size:12px}
+input,textarea,select{width:100%;padding:13px;background:var(--bg);
+border:1px solid var(--line);border-radius:11px;color:var(--text);margin:7px 0}
+textarea{min-height:90px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;
+background:var(--card);display:flex;justify-content:space-around;
+box-shadow:0 -4px 20px #0001;padding:8px 2px}
+.nav button{background:transparent;color:var(--muted);font-size:10px;flex:1}
+.nav button span{display:block;font-size:20px;margin-bottom:5px}
+.nav button.active{color:var(--blue);font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.game img{width:100%;height:130px;object-fit:cover;background:var(--bg)}
+.gamebody{padding:12px}
+.gamebody h3{font-size:15px;margin:7px 0}
+.gamebody p{font-size:12px;line-height:1.8;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.tag{display:inline-block;background:#eaf2ff;color:#1768d8;padding:5px 8px;border-radius:8px;font-size:10px}
+.item{background:var(--bg);padding:13px;border-radius:12px;margin:9px 0;line-height:1.9;overflow-wrap:anywhere}
+.notice{border-right:4px solid var(--blue);background:var(--bg);padding:12px;border-radius:10px;margin:9px 0}
+.chatbox{height:260px;overflow:auto;background:var(--bg);padding:10px;border-radius:12px}
+.msg{max-width:85%;padding:11px;border-radius:12px;margin:8px 0;line-height:1.8;overflow-wrap:anywhere}
+.mine{background:var(--blue);color:white;margin-left:auto}
+.theirs{background:var(--card);border:1px solid var(--line);margin-right:auto}
+.stat{flex:1;min-width:90px;background:var(--bg);padding:14px;border-radius:13px;text-align:center}
+.stat b{font-size:22px;color:var(--blue);display:block}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.comment-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.comment-actions button{background:var(--bg);color:var(--text);padding:8px 11px;border-radius:9px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎮 Play Store PRO</div><div class="headerBtns">
+  <button class="iconbtn" onclick="page('profile')">👤</button>
+  <button class="iconbtn" onclick="toggleTheme()">🌙</button>
+  <button class="iconbtn" onclick="showNotifications()">🔔</button>
+  <button class="iconbtn" onclick="openAdmin()">⚙️</button>
+ </div>
+</header>
+
+<main>
+
+<section id="auth" class="page active">
+ <div class="hero">
+  <h2>به Play Store خوش آمدی! 🚀</h2>
+  دنیای بازی‌ها فقط با یک کلیک فاصله دارد.
+ </div>
+ <div class="card" id="loginBox">
+  <h2>ورود به حساب</h2>
+  <input id="loginUser" placeholder="نام کاربری">
+  <input id="loginPass" type="password" placeholder="رمز عبور">
+  <button class="btn" style="width:100%" onclick="login()">ورود</button>
+  <p id="loginError" class="muted"></p>
+  حساب نداری؟
+  <button class="btn secondary" onclick="mode('register')">ساخت حساب</button>
+ </div>
+ <div class="card hidden" id="registerBox">
+  <h2>ساخت حساب جدید</h2>
+  <input id="regName" placeholder="نام و نام خانوادگی">
+  <input id="regUser" placeholder="نام کاربری">
+  <input id="regPass" type="password" placeholder="رمز عبور">
+  <input id="regAgain" type="password" placeholder="تکرار رمز">
+  <button class="btn" style="width:100%" onclick="register()">ثبت نام</button>
+  <p id="regError" class="muted"></p>
+  <button class="btn secondary" onclick="mode('login')">بازگشت به ورود</button>
+ </div>
+</section>
+
+<section id="home" class="page">
+ <div class="hero">
+  <h2>سلام <span id="welcomeName"></span> 👋</h2>
+  به فروشگاه Play Store PRO خوش آمدی!
+  <p>بازی مورد علاقه‌ات را پیدا کن.</p>
+  <button class="btn secondary" onclick="page('games')">مشاهده بازی‌ها</button>
+  <button class="btn" style="background:#fff;color:#1768d8" onclick="randomGame()">🎲 بازی شانسی</button>
+  <button class="btn" style="background:#fff;color:#1768d8" onclick="page('profile')">👤 حساب کاربری من</button>
+ </div>
+ <h3>📢 اطلاعیه‌های جدید</h3>
+ <div id="homeNotices"></div>
+ <h3>🔥 بازی‌های جدید</h3>
+ <div id="homeGames" class="grid"></div>
+ <h3>🕘 آخرین بازدیدها</h3>
+ <div id="recentGames" class="grid"></div>
+</section>
+
+<section id="games" class="page">
+ <h2>🎮 فروشگاه بازی‌ها</h2>
+ <input id="search" placeholder="🔍 جست‌وجوی بازی..." oninput="renderGames()">
+ <select id="category" onchange="renderGames()">
+  <option value="همه">همه دسته‌ها</option>
+  <option>اکشن</option><option>ماجراجویی</option>
+  <option>ورزشی</option><option>شبیه‌سازی</option><option>سایر</option>
+ </select>
+ <select id="sort" onchange="renderGames()">
+  <option value="new">جدیدترین</option>
+  <option value="name">ترتیب نام</option>
+  <option value="rating">بالاترین امتیاز</option>
+ </select>
+ <div id="gameList" class="grid"></div>
+</section>
+
+<section id="favorites" class="page">
+ <h2>❤️ علاقه‌مندی‌های من</h2>
+ <div id="favoriteList" class="grid"></div>
+</section>
+
+<section id="details" class="page">
+ <button class="btn secondary" onclick="page('games')">← بازگشت</button>
+ <div id="detailContent"></div>
+</section>
+
+<section id="support" class="page">
+ <div class="hero">
+  <h2>🛟 پیام به پشتیبانی</h2>
+  پیام خودت را برای پشتیبانی ارسال کن.
+ </div>
+ <div class="card">
+  <div id="userChat" class="chatbox"></div>
+  <input id="chatInput" placeholder="پیام خود را بنویس..." onkeydown="if(event.key==='Enter')sendChat()">
+  <button class="btn" onclick="sendChat()">ارسال پیام</button>
+ </div>
+</section>
+
+<section id="comments" class="page">
+ <div class="hero">
+  <h2>💬 نظرات کاربران</h2>
+  دیدگاه خودت را ثبت کن و نظر دیگران را بخوان!
+ </div>
+ <div class="card">
+  <h3>✍️ ثبت نظر جدید</h3>
+  <textarea id="commentText" placeholder="نظر خود را بنویس..."></textarea>
+  <button class="btn" onclick="sendComment()">🚀 ارسال نظر</button>
+ </div>
+ <h3>⭐ دیدگاه‌های کاربران</h3>
+ <div id="commentList"></div>
+</section>
+
+<section id="tickets" class="page">
+ <h2>🎫 ثبت تیکت</h2>
+ <div class="card">
+  <input id="ticketSubject" placeholder="موضوع تیکت">
+  <textarea id="ticketText" placeholder="توضیحات"></textarea>
+  <button class="btn" onclick="sendTicket()">ارسال تیکت</button>
+ </div>
+ <h3>تیکت‌های من</h3>
+ <div id="myTickets"></div>
+</section>
+
+<section id="profile" class="page">
+ <h2>👤 پروفایل من</h2>
+ <div class="card">
+  <div class="hero" style="text-align:center">
+   <div style="font-size:45px">👤</div>
+   <h2 id="profileName"></h2>
+   <p id="profileUser"></p>
+   <span class="tag">عضو Play Store</span>
+  </div>
+  <div class="row">
+   <div class="stat"><b id="profileComments">0</b>نظرات</div>
+   <div class="stat"><b id="profileFavorites">0</b>علاقه‌مندی</div>
+   <div class="stat"><b id="profileTickets">0</b>تیکت‌ها</div>
+  </div>
+  <hr>
+  <button class="btn secondary" onclick="page('favorites')">❤️ علاقه‌مندی‌ها</button>
+  <button class="btn secondary" onclick="page('comments')">💬 نظرات من</button>
+  <button class="btn secondary" onclick="page('tickets')">🎫 تیکت‌های من</button>
+  <button class="btn secondary" onclick="page('support')">🛟 پیام به پشتیبانی</button>
+  <button class="btn danger" onclick="logout()">خروج از حساب</button>
+ </div>
+</section>
+
+<section id="faq" class="page">
+ <div class="hero"><h2>❓ سؤالات متداول</h2>پاسخ پرسش‌های پرتکرار کاربران</div>
+ <div id="faqList"></div>
+</section>
+
+<section id="notifications" class="page">
+ <h2>🔔 اعلان‌های من</h2>
+ <div id="notificationList"></div>
+</section>
+
+<section id="admin" class="page">
+ <h2>⚙️ پنل مدیریت</h2>
+ <div id="adminLogin" class="card">
+  <input id="adminPass" type="password" placeholder="رمز مدیریت">
+  <button class="btn" onclick="loginAdmin()">ورود مدیر</button>
+  <p id="adminError" class="muted"></p>
+ </div>
+ <div id="adminPanel" class="hidden">
+  <div class="row">
+   <div class="stat"><b id="statGames">0</b>بازی‌ها</div>
+   <div class="stat"><b id="statUsers">0</b>کاربران</div>
+   <div class="stat"><b id="statTickets">0</b>تیکت‌ها</div>
+  </div>
+
+  <div class="card">
+   <h3>➕ افزودن بازی</h3>
+   <input id="gName" placeholder="نام بازی">
+   <input id="gImage" placeholder="لینک عکس">
+   <input id="gLink" placeholder="لینک دانلود">
+   <select id="gCategory">
+    <option>اکشن</option><option>ماجراجویی</option>
+    <option>ورزشی</option><option>شبیه‌سازی</option><option>سایر</option>
+   </select>
+   <textarea id="gDesc" placeholder="توضیحات بازی"></textarea>
+   <button class="btn" onclick="addGame()">افزودن بازی</button>
+  </div>
+
+  <div class="card">
+   <h3>📢 انتشار اطلاعیه</h3>
+   <input id="noticeTitle" placeholder="عنوان">
+   <textarea id="noticeText" placeholder="متن اطلاعیه"></textarea>
+   <button class="btn" onclick="addNotice()">انتشار اطلاعیه</button>
+  </div>
+
+  <div class="card"><h3>🎮 مدیریت بازی‌ها</h3><div id="adminGames"></div></div>
+  <div class="card"><h3>👥 کاربران</h3><div id="adminUsers"></div></div>
+
+  <div class="card">
+   <h3>💬 چت کاربران</h3>
+   <div id="adminChats"></div>
+   <div id="adminChatArea" class="hidden">
+    <h4 id="chatTitle"></h4>
+    <div id="adminChatMessages" class="chatbox"></div>
+    <input id="replyInput" placeholder="پاسخ مدیر">
+    <button class="btn" onclick="adminReply()">ارسال پاسخ</button>
+   </div>
+  </div>
+
+  <div class="card"><h3>🎫 تیکت‌ها</h3><div id="adminTickets"></div></div>
+  <div class="card"><h3>💬 مدیریت نظرات</h3><div id="adminComments"></div></div>
+  <div class="card"><h3>📢 مدیریت اطلاعیه‌ها</h3><div id="adminNotices"></div></div>
+
+  <div class="card">
+   <h3>📦 پشتیبان‌گیری</h3>
+   <button class="btn secondary" onclick="backup()">دریافت نسخه پشتیبان</button>
+   <input type="file" id="restoreFile" accept=".json">
+   <button class="btn" onclick="restore()">بازگردانی اطلاعات</button>
+  </div>
+  <button class="btn danger" onclick="logoutAdmin()">خروج مدیریت</button>
+ </div>
+</section>
+
+</main>
+
+<nav class="nav hidden" id="nav">
+ <button class="active" onclick="page('home',this)"><span>🏠</span>خانه</button>
+ <button onclick="page('games',this)"><span>🎮</span>بازی‌ها</button>
+ <button onclick="page('favorites',this)"><span>❤️</span>علاقه‌مندی</button>
+ <button onclick="page('comments',this)"><span>💬</span>نظرات</button>
+ <button onclick="page('support',this)"><span>🛟</span>پشتیبانی</button>
+</nav>
+
+<script>
+const KEY='playstore_pro_2026';
+const $=id=>document.getElementById(id);
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){data=null}
+if(!data)data={users:[],games:[],chats:{},tickets:[],comments:[],notices:[],favorites:{},ratings:{},recent:{},notifications:{}};
+['users','games','tickets','comments','notices'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
+['chats','favorites','ratings','recent','notifications'].forEach(k=>{if(!data[k]||typeof data[k]!=='object')data[k]={}});
+let current=null,admin=false,selected=null;
+
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mode(m){
+ $('loginBox').classList.toggle('hidden',m!=='login');
+ $('registerBox').classList.toggle('hidden',m!=='register');
+}
+function page(id,btn){
+ if(!current&&id!=='auth')return alert('ابتدا وارد حساب شو.');
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ window.scrollTo(0,0);
+ if(id==='admin'&&admin)renderAdmin();
+ if(id==='notifications')renderNotifications();
+ if(id==='support')renderUserChat();
+ if(id==='profile')renderAll();
+}
+function register(){
+ let name=$('regName').value.trim(),user=$('regUser').value.trim(),pass=$('regPass').value;
+ if(!name||!user||!pass)return $('regError').textContent='همه قسمت‌ها را پر کن.';
+ if(user.length<3)return $('regError').textContent='نام کاربری کوتاه است.';
+ if(pass.length<6)return $('regError').textContent='رمز حداقل ۶ کاراکتر باشد.';
+ if(pass!==$('regAgain').value)return $('regError').textContent='رمزها یکسان نیستند.';
+ if(data.users.some(x=>x.user.toLowerCase()===user.toLowerCase()))return $('regError').textContent='نام کاربری تکراری است.';
+ let u={id:Date.now().toString()+Math.random().toString(36).slice(2),name,user,pass};
+ data.users.push(u);data.chats[u.id]=[];data.favorites[u.id]=[];data.recent[u.id]=[];data.notifications[u.id]=[];
+ save();current=u;enter();
+}
+function login(){
+ let user=$('loginUser').value.trim().toLowerCase(),pass=$('loginPass').value;
+ let u=data.users.find(x=>x.user.toLowerCase()===user&&x.pass===pass);
+ if(!u)return $('loginError').textContent='نام کاربری یا رمز اشتباه است.';
+ current=u;enter();
+}
+function enter(){
+ $('auth').classList.remove('active');$('nav').classList.remove('hidden');
+ $('welcomeName').textContent=current.name;
+ $('profileName').textContent=current.name;
+ $('profileUser').textContent='نام کاربری: '+current.user;
+ renderAll();page('home');
+}
+function logout(){
+ current=null;admin=false;selected=null;
+ $('nav').classList.add('hidden');
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ $('auth').classList.add('active');mode('login');
+}
+function toggleTheme(){document.body.classList.toggle('dark')}
+function average(id){
+ let a=Object.values(data.ratings[id]||{});
+ return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'جدید';
+}
+function gameCard(g){
+ let fav=(data.favorites[current.id]||[]).includes(g.id);
+ return `<article class="game">
+ <img src="${safe(g.image)}" alt="${safe(g.name)}" onerror="this.style.display='none'">
+ <div class="gamebody">
+ <span class="tag">${safe(g.category)}</span>
+ <h3>${safe(g.name)}</h3><p>${safe(g.desc)}</p>
+ <p>⭐ ${average(g.id)}</p>
+ <div class="row">
+ <button class="btn small" onclick="showDetails('${g.id}')">جزئیات</button>
+ <button class="btn small secondary" onclick="favorite('${g.id}')">${fav?'💔':'❤️'}</button>
+ </div>
+ </div></article>`;
+}
+function renderGames(){
+ let q=($('search')?.value||'').toLowerCase();
+ let cat=$('category')?.value||'همه';
+ let a=data.games.filter(g=>(cat==='همه'||g.category===cat)&&g.name.toLowerCase().includes(q));
+ let sort=$('sort')?.value||'new';
+ if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
+ if(sort==='rating')a.sort((x,y)=>Number(average(y.id))-Number(average(x.id)));
+ if(sort==='new')a.sort((x,y)=>Number(y.id)-Number(x.id));
+ $('gameList').innerHTML=a.map(gameCard).join('')||'<div class="card">بازی‌ای پیدا نشد.</div>';
+}
+function showDetails(id){
+ let g=data.games.find(x=>x.id===id);if(!g)return;
+ data.recent[current.id] ||= [];
+ data.recent[current.id]=[id,...data.recent[current.id].filter(x=>x!==id)].slice(0,8);
+ save();
+ $('detailContent').innerHTML=`
+ <div class="card">
+ <img src="${safe(g.image)}" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px" onerror="this.style.display='none'">
+ <h2>${safe(g.name)}</h2><span class="tag">${safe(g.category)}</span>
+ <p>${safe(g.desc)}</p><h3>⭐ امتیاز: ${average(g.id)}</h3>
+ <select id="myRating"><option value="">امتیاز بده</option>
+ ${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ستاره</option>`).join('')}
+ </select>
+ <button class="btn" onclick="rateGame('${g.id}')">ثبت امتیاز</button>
+ <hr>
+ <div class="row">
+ <button class="btn secondary" onclick="shareGame('${g.id}')">🔗 اشتراک‌گذاری</button>
+ <button class="btn secondary" onclick="copyGame('${g.id}')">📋 کپی لینک</button>
+ </div>
+ <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${safe(g.link)}" target="_blank" rel="noopener">⬇️ دانلود بازی</a>
+ </div>`;
+ page('details');renderRecent();
+}
+function rateGame(id){
+ let r=Number($('myRating').value);if(!r)return alert('امتیاز انتخاب کن.');
+ data.ratings[id] ||= {};data.ratings[id][current.id]=r;save();renderAll();showDetails(id);
+}
+function favorite(id){
+ data.favorites[current.id] ||= [];
+ let a=data.favorites[current.id];
+ if(a.includes(id))data.favorites[current.id]=a.filter(x=>x!==id);
+ else a.push(id);
+ save();renderAll();
+}
+function shareGame(id){
+ let g=data.games.find(x=>x.id===id);if(!g)return;
+ let text=g.name+' - '+g.link;
+ if(navigator.share)navigator.share({title:g.name,text,url:g.link}).catch(()=>{});
+ else copyText(text);
+}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+ navigator.clipboard.writeText(t).then(()=>alert('کپی شد!')).catch(()=>prompt('لینک را کپی کن:',t));
+ else prompt('لینک را کپی کن:',t);
+}
+function copyGame(id){
+ let g=data.games.find(x=>x.id===id);if(g)copyText(g.link);
+}
+function randomGame(){
+ if(!data.games.length)return alert('هنوز بازی‌ای اضافه نشده است.');
+ let g=data.games[Math.floor(Math.random()*data.games.length)];
+ showDetails(g.id);
+}
+function renderRecent(){
+ let ids=data.recent[current.id]||[];
+ $('recentGames').innerHTML=data.games.filter(g=>ids.includes(g.id)).map(gameCard).join('')||'<p class="muted">هنوز بازی‌ای مشاهده نکرده‌ای.</p>';
+}
+function renderFavorites(){
+ let ids=data.favorites[current.id]||[];
+ $('favoriteList').innerHTML=data.games.filter(g=>ids.includes(g.id)).map(gameCard).join('')||'<div class="card">هنوز بازی‌ای ذخیره نکرده‌ای.</div>';
+}
+function sendComment(){
+ let t=$('commentText').value.trim();if(!t)return alert('نظر خود را بنویس.');
+ data.comments.unshift({id:Date.now().toString(),uid:current.id,name:current.name,text:t,date:new Date().toLocaleDateString('fa-IR'),likes:[],dislikes:[]});
+ $('commentText').value='';save();renderAll();alert('نظر ثبت شد!');
+}
+function renderComments(){
+ $('commentList').innerHTML=data.comments.map(c=>
+ `<div class="card">
+ <div class="row between"><b>👤 ${safe(c.name)}</b><span class="muted">${safe(c.date||'')}</span></div>
+ <hr><p>${safe(c.text)}</p>
+ <div class="comment-actions">
+ <button onclick="reactComment('${c.id}','likes')">👍 ${(c.likes||[]).length}</button>
+ <button onclick="reactComment('${c.id}','dislikes')">👎 ${(c.dislikes||[]).length}</button>
+ ${c.uid===current.id?`<button onclick="editComment('${c.id}')">✏️ ویرایش</button>`:''}
+ </div></div>`).join('')||'<div class="card">هنوز نظری ثبت نشده است.</div>';
+}
+function reactComment(id,type){
+ let c=data.comments.find(x=>x.id===id);if(!c)return;
+ c.likes ||= [];c.dislikes ||= [];
+ let other=type==='likes'?'dislikes':'likes';
+ c[other]=c[other].filter(x=>x!==current.id);
+ if(c[type].includes(current.id))c[type]=c[type].filter(x=>x!==current.id);
+ else c[type].push(current.id);
+ save();renderComments();
+}
+function editComment(id){
+ let c=data.comments.find(x=>x.id===id);
+ if(!c||c.uid!==current.id)return;
+ let t=prompt('نظر جدید را بنویس:',c.text);
+ if(t===null)return;
+ if(!t.trim())return alert('نظر خالی نمی‌تواند باشد.');
+ c.text=t.trim();save();renderAll();
+}
+function removeComment(id){
+ data.comments=data.comments.filter(x=>x.id!==id);save();renderAll();renderAdmin();
+}
+function sendChat(){
+ let t=$('chatInput').value.trim();if(!t)return;
+ data.chats[current.id] ||= [];
+ data.chats[current.id].push({text:t,sender:'user'});
+ $('chatInput').value='';save();renderAll();
+}
+function renderUserChat(){
+ $('userChat').innerHTML=(data.chats[current.id]||[]).map(m=>
+ `<div class="msg ${m.sender==='user'?'mine':'theirs'}">${safe(m.sender==='user'?'شما: ':'مدیر: ')}${safe(m.text)}</div>`).join('');
+ $('userChat').scrollTop=$('userChat').scrollHeight;
+}
+function adminReply(){
+ if(!admin||!selected)return;
+ let t=$('replyInput').value.trim();if(!t)return;
+ data.chats[selected] ||= [];
+ data.chats[selected].push({text:t,sender:'admin'});
+ $('replyInput').value='';save();renderAdmin();
+}
+function openChat(id){
+ selected=id;
+ let u=data.users.find(x=>x.id===id);
+ $('chatTitle').textContent='گفت‌وگو با '+(u?.name||'کاربر');
+ $('adminChatArea').classList.remove('hidden');renderAdminChat();
+}
+function renderAdminChat(){
+ $('adminChatMessages').innerHTML=(data.chats[selected]||[]).map(m=>
+ `<div class="msg ${m.sender==='admin'?'mine':'theirs'}">${safe(m.sender==='admin'?'مدیر: ':'کاربر: ')}${safe(m.text)}</div>`).join('');
+ $('adminChatMessages').scrollTop=$('adminChatMessages').scrollHeight;
+}
+function sendTicket(){
+ let s=$('ticketSubject').value.trim(),t=$('ticketText').value.trim();
+ if(!s||!t)return alert('موضوع و توضیحات را وارد کن.');
+ data.tickets.unshift({id:Date.now(),uid:current.id,name:current.name,subject:s,text:t,status:'در انتظار بررسی'});
+ $('ticketSubject').value='';$('ticketText').value='';
+ save();renderAll();alert('تیکت ثبت شد.');
+}
+function addGame(){
+ let name=$('gName').value.trim(),image=$('gImage').value.trim(),link=$('gLink').value.trim();
+ let desc=$('gDesc').value.trim(),category=$('gCategory').value;
+ if(!name||!image||!link)return alert('نام و لینک عکس و دانلود لازم است.');
+ try{if(!['http:','https:'].includes(new URL(image).protocol)||!['http:','https:'].includes(new URL(link).protocol))throw 0}
+ catch(e){return alert('لینک معتبر وارد کن.')}
+ data.games.unshift({id:Date.now().toString(),name,image,link,desc,category});
+ save();renderAll();renderAdmin();
+ ['gName','gImage','gLink','gDesc'].forEach(x=>$(x).value='');
+ alert('بازی اضافه شد.');
+}
+function editGame(id){
+ let g=data.games.find(x=>x.id===id);if(!g)return;
+ let n=prompt('نام جدید بازی:',g.name);if(n===null)return;
+ let d=prompt('توضیحات جدید:',g.desc);if(d===null)return;
+ g.name=n.trim()||g.name;g.desc=d;save();renderAll();renderAdmin();
+}
+function deleteGame(id){
+ if(!confirm('بازی حذف شود؟'))return;
+ data.games=data.games.filter(x=>x.id!==id);save();renderAll();renderAdmin();
+}
+function addNotice(){
+ let title=$('noticeTitle').value.trim(),text=$('noticeText').value.trim();
+ if(!title||!text)return alert('عنوان و متن را وارد کن.');
+ data.notices.unshift({id:Date.now(),title,text});
+ $('noticeTitle').value='';$('noticeText').value='';
+ save();renderAll();renderAdmin();alert('اطلاعیه منتشر شد.');
+}
+function deleteNotice(id){
+ data.notices=data.notices.filter(x=>x.id!==id);save();renderAll();renderAdmin();
+}
+function ticketStatus(id,status){
+ let t=data.tickets.find(x=>x.id===id);if(!t)return;
+ t.status=status;save();renderAll();renderAdmin();
+}
+function deleteTicket(id){
+ data.tickets=data.tickets.filter(x=>x.id!==id);save();renderAll();renderAdmin();
+}
+function openAdmin(){
+ if(!current)return alert('ابتدا وارد حساب شو.');
+ page('admin');admin=false;
+ $('adminLogin').classList.remove('hidden');
+ $('adminPanel').classList.add('hidden');
+}
+function loginAdmin(){
+ if($('adminPass').value!=='Salom')return $('adminError').textContent='رمز اشتباه است.';
+ admin=true;$('adminLogin').classList.add('hidden');
+ $('adminPanel').classList.remove('hidden');renderAdmin();
+}
+function logoutAdmin(){
+ admin=false;selected=null;
+ $('adminPanel').classList.add('hidden');
+ $('adminLogin').classList.remove('hidden');
+ $('adminPass').value='';page('home');
+}
+function showNotifications(){
+ if(!current)return alert('ابتدا وارد حساب شو.');
+ page('notifications');renderNotifications();
+}
+function renderNotifications(){
+ let a=data.notifications[current.id]||[];
+ $('notificationList').innerHTML=a.map(n=>`<div class="notice">${safe(n)}</div>`).join('')||'<div class="card">اعلان جدیدی نداری.</div>';
+}
+function renderFaq(){
+ let q=[
+ ['چطور بازی دانلود کنم؟','بازی را انتخاب کن و روی دکمه دانلود بزن.'],
+ ['چطور با پشتیبانی ارتباط بگیرم؟','از قسمت پیام به پشتیبانی پیام ارسال کن.'],
+ ['چطور نظر ثبت کنم؟','به قسمت نظرات برو و دیدگاهت را بنویس.'],
+ ['چطور بازی را ذخیره کنم؟','روی دکمه قلب در کارت بازی بزن.'],
+ ['آیا حساب من آنلاین است؟','این نسخه اطلاعات را فقط در مرورگر همین دستگاه ذخیره می‌کند.']
+ ];
+ $('faqList').innerHTML=q.map(x=>`<div class="card"><b>❔ ${safe(x[0])}</b><p class="muted">${safe(x[1])}</p></div>`).join('');
+}
+function backup(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='play-store-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(){
+ let f=$('restoreFile').files[0];if(!f)return alert('فایل را انتخاب کن.');
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let d=JSON.parse(r.result);
+ if(!Array.isArray(d.users)||!Array.isArray(d.games)||!Array.isArray(d.comments))throw 0;
+ if(!confirm('اطلاعات فعلی جایگزین شود؟'))return;
+ ['users','games','tickets','comments','notices'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+ ['chats','favorites','ratings','recent','notifications'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});
+ data=d;save();renderAll();renderAdmin();alert('بازگردانی انجام شد.');
+ }catch(e){alert('فایل پشتیبان معتبر نیست.')}
+ };
+ r.readAsText(f);
+}
+function renderAdmin(){
+ if(!admin)return;
+ $('statGames').textContent=data.games.length;
+ $('statUsers').textContent=data.users.length;
+ $('statTickets').textContent=data.tickets.length;
+ $('adminGames').innerHTML=data.games.map(g=>`<div class="item"><b>${safe(g.name)}</b><br><button class="btn small" onclick="editGame('${g.id}')">ویرایش</button> <button class="btn danger small" onclick="deleteGame('${g.id}')">حذف</button></div>`).join('')||'بازی‌ای نیست.';
+ $('adminUsers').innerHTML=data.users.map(u=>`<div class="item">${safe(u.name)} - ${safe(u.user)}</div>`).join('')||'کاربری نیست.';
+ $('adminChats').innerHTML=data.users.map(u=>`<div class="item">${safe(u.name)} <button class="btn small" onclick="openChat('${u.id}')">مشاهده چت</button></div>`).join('');
+ if(selected)renderAdminChat();
+ $('adminTickets').innerHTML=data.tickets.map(t=>`<div class="item"><b>${safe(t.name)}</b><br>${safe(t.subject)}<br>${safe(t.text)}<br>وضعیت: ${safe(t.status)}<br><button class="btn small" onclick="ticketStatus(${t.id},'در حال بررسی')">بررسی</button> <button class="btn small" onclick="ticketStatus(${t.id},'پاسخ داده شد')">پاسخ داده شد</button> <button class="btn danger small" onclick="deleteTicket(${t.id})">حذف</button></div>`).join('')||'تیکتی نیست.';
+ $('adminComments').innerHTML=data.comments.map(c=>`<div class="item">${safe(c.name)}: ${safe(c.text)}<br><button class="btn danger small" onclick="removeComment('${c.id}')">حذف نظر</button></div>`).join('')||'نظری نیست.';
+ $('adminNotices').innerHTML=data.notices.map(n=>`<div class="item"><b>${safe(n.title)}</b><br>${safe(n.text)}<br><button class="btn danger small" onclick="deleteNotice(${n.id})">حذف</button></div>`).join('')||'اطلاعیه‌ای نیست.';
+}
+function renderAll(){
+ renderGames();renderFavorites();renderComments();renderUserChat();renderRecent();renderFaq();
+ $('homeNotices').innerHTML=data.notices.slice(0,5).map(n=>`<div class="notice"><b>${safe(n.title)}</b><p>${safe(n.text)}</p></div>`).join('')||'<p class="muted">اطلاعیه‌ای وجود ندارد.</p>';
+ $('homeGames').innerHTML=data.games.slice(0,4).map(gameCard).join('')||'<div class="card">هنوز بازی اضافه نشده است.</div>';
+ $('myTickets').innerHTML=data.tickets.filter(t=>t.uid===current.id).map(t=>`<div class="item"><b>${safe(t.subject)}</b><br>${safe(t.text)}<br>وضعیت: ${safe(t.status)}</div>`).join('')||'تیکتی ثبت نکرده‌ای.';
+ $('profileComments').textContent=data.comments.filter(c=>c.uid===current.id).length;
+ $('profileFavorites').textContent=(data.favorites[current.id]||[]).length;
+ $('profileTickets').textContent=data.tickets.filter(t=>t.uid===current.id).length;
+ if(admin)renderAdmin();
+}
+renderFaq();
+</script>
+</body>
+</html>
